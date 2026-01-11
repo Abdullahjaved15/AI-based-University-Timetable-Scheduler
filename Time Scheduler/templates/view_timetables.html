@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>View Timetables</h2>
+<p>
+  Download for semester:
+  <input type="number" id="sem" value="1" style="width:80px;">
+  <a id="dl-xlsx" class="btn btn-outline-primary btn-sm" href="#">Excel</a>
+  <a id="dl-pdf" class="btn btn-outline-secondary btn-sm" href="#">PDF</a>
+</p>
+
+<script>
+function refreshLinks() {
+  const s = document.getElementById('sem').value;
+  document.getElementById('dl-xlsx').href = '{{ url_for('export_timetable', format_type='excel') }}' + '?semester=' + s;
+  document.getElementById('dl-pdf').href = '{{ url_for('export_timetable', format_type='pdf') }}' + '?semester=' + s;
+}
+document.getElementById('sem').addEventListener('input', refreshLinks);
+refreshLinks();
+</script>
+{% endblock %}
+

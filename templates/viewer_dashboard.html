@@ -1,0 +1,32 @@
+{% extends 'layout.html' %}
+{% block title %}Viewer Dashboard - SmartTimetable AI{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Welcome, {{ current_user.username }}</h2>
+        <span class="badge badge-primary">Viewer</span>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Quick Access</h3>
+    </div>
+    <div class="d-flex gap-2" style="flex-wrap: wrap;">
+        <a href="{{ url_for('schedule.viewer') }}" class="btn btn-primary">
+            <i class="fas fa-calendar-week"></i> View Timetables
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Tips</h3>
+    </div>
+    <p class="text-center" style="color: #6c757d; padding: 2rem;">
+        Use the Timetable Viewer to browse section, teacher, or room schedules.
+    </p>
+</div>
+{% endblock %}
+

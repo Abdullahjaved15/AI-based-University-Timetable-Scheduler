@@ -1,0 +1,11 @@
+Name,Employee ID,Email,Designation,Qualifications
+Dr. Alice Khan,CS-001,alice.khan@example.edu,Professor,PhD Computer Science
+Mr. Bilal Ahmed,CS-002,bilal.ahmed@example.edu,Assistant Professor,MS Software Engineering
+Ms. Sana Malik,CS-003,sana.malik@example.edu,Lecturer,MS Computer Networks
+Dr. Faraz Ali,CS-004,faraz.ali@example.edu,Associate Professor,PhD AI
+Mr. Hamza Raza,CS-005,hamza.raza@example.edu,Lecturer,MS Databases
+Ms. Zainab Noor,CS-006,zainab.noor@example.edu,Lecturer,MS HCI
+Mr. Usman Tariq,CS-007,usman.tariq@example.edu,Assistant Professor,MS Security
+Dr. Hira Shah,CS-008,hira.shah@example.edu,Professor,PhD Machine Learning
+Mr. Adeel Yousaf,CS-009,adeel.yousaf@example.edu,Lecturer,MS Web Engineering
+Ms. Mariam Akhtar,CS-010,mariam.akhtar@example.edu,Assistant Professor,MS Cloud Computing

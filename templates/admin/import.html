@@ -1,0 +1,163 @@
+{% extends 'layout.html' %}
+{% block title %}Bulk Import - SmartTimetable AI{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title"><i class="fas fa-file-upload"></i> Bulk Data Import</h2>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+        <!-- Import Courses -->
+        <div class="card">
+            <h3 style="margin-bottom: 1rem;"><i class="fas fa-book"></i> Import Courses</h3>
+            <p style="color: #6c757d; margin-bottom: 1rem;">Upload CSV file with course data</p>
+            <form method="post" enctype="multipart/form-data">
+                <input type="hidden" name="import_type" value="courses">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Department</label>
+                        <select id="courseDeptSelect" class="form-control" onchange="loadImportPrograms()">
+                            <option value="">Select Department</option>
+                            {% for dept in departments %}
+                            <option value="{{ dept.id }}">{{ dept.name }} ({{ dept.code }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Program</label>
+                        <select id="courseProgramSelect" name="program_id" class="form-control">
+                            <option value="">Select Program</option>
+                            {% for p in programs %}
+                            <option value="{{ p.id }}">{{ p.name }} ({{ p.code }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">CSV File</label>
+                    <input type="file" name="file" class="form-control" accept=".csv,.xlsx" required>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-upload"></i> Import Courses
+                </button>
+            </form>
+            <div style="margin-top: 1rem; padding: 1rem; background: var(--light-bg); border-radius: 4px; font-size: 0.875rem;">
+                <strong>Expected Format:</strong><br>
+                Code, Name, Credits, Type, Semester<br>
+                Select a Program above to apply to all rows. If no Program is selected, include Program Code column.
+            </div>
+        </div>
+
+        <!-- Import Teachers -->
+        <div class="card">
+            <h3 style="margin-bottom: 1rem;"><i class="fas fa-chalkboard-teacher"></i> Import Teachers</h3>
+            <p style="color: #6c757d; margin-bottom: 1rem;">Upload CSV file with teacher data</p>
+            <form method="post" enctype="multipart/form-data">
+                <input type="hidden" name="import_type" value="teachers">
+                <div class="form-group">
+                    <label class="form-label">Department</label>
+                    <select name="department_id" class="form-control">
+                        <option value="">Select Department</option>
+                        {% for dept in departments %}
+                        <option value="{{ dept.id }}">{{ dept.name }} ({{ dept.code }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">CSV File</label>
+                    <input type="file" name="file" class="form-control" accept=".csv,.xlsx" required>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-upload"></i> Import Teachers
+                </button>
+            </form>
+            <div style="margin-top: 1rem; padding: 1rem; background: var(--light-bg); border-radius: 4px; font-size: 0.875rem;">
+                <strong>Expected Format:</strong><br>
+                Name, Employee ID, Email, Designation, Qualifications<br>
+                Select a Department above to apply to all rows. If no Department is selected, include Department Code column.
+            </div>
+        </div>
+
+        <!-- Import Rooms -->
+        <div class="card">
+            <h3 style="margin-bottom: 1rem;"><i class="fas fa-door-open"></i> Import Rooms</h3>
+            <p style="color: #6c757d; margin-bottom: 1rem;">Upload CSV file with room data</p>
+            <form method="post" enctype="multipart/form-data">
+                <input type="hidden" name="import_type" value="rooms">
+                <div class="form-group">
+                    <label class="form-label">Building</label>
+                    <select name="building_id" class="form-control">
+                        <option value="">Select Building</option>
+                        {% for b in buildings %}
+                        <option value="{{ b.id }}">{{ b.name }} ({{ b.code }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">CSV File</label>
+                    <input type="file" name="file" class="form-control" accept=".csv,.xlsx" required>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-upload"></i> Import Rooms
+                </button>
+            </form>
+            <div style="margin-top: 1rem; padding: 1rem; background: var(--light-bg); border-radius: 4px; font-size: 0.875rem;">
+                <strong>Expected Format:</strong><br>
+                Room Number, Capacity, Type, Equipment<br>
+                Select a Building above to apply to all rows. If no Building is selected, include Building Code column.
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="margin-top: 2rem;">
+        <h3>Download Templates</h3>
+        <div class="d-flex gap-2" style="flex-wrap: wrap;">
+            <a href="#" class="btn btn-secondary" onclick="downloadTemplate('courses')">
+                <i class="fas fa-download"></i> Courses Template
+            </a>
+            <a href="#" class="btn btn-secondary" onclick="downloadTemplate('teachers')">
+                <i class="fas fa-download"></i> Teachers Template
+            </a>
+            <a href="#" class="btn btn-secondary" onclick="downloadTemplate('rooms')">
+                <i class="fas fa-download"></i> Rooms Template
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+function downloadTemplate(type) {
+    const map = {
+        'courses': 'templates/courses_template.csv',
+        'teachers': 'templates/teachers_template.csv',
+        'rooms': 'templates/rooms_template.csv',
+    };
+    const rel = map[type];
+    if (!rel) return;
+    const base = "{{ url_for('static', filename='') }}"; // yields '/static/'
+    window.location = base + rel;
+}
+
+function loadImportPrograms() {
+    const deptId = document.getElementById('courseDeptSelect').value;
+    const programSelect = document.getElementById('courseProgramSelect');
+    programSelect.innerHTML = '<option value="">Select Program</option>';
+    if (!deptId) return;
+    fetch(`/api/departments/${deptId}/programs`)
+        .then(r => r.json())
+        .then(items => {
+            if (Array.isArray(items)) {
+                items.forEach(p => {
+                    const opt = document.createElement('option');
+                    opt.value = p.id;
+                    opt.textContent = `${p.name} (${p.code})`;
+                    programSelect.appendChild(opt);
+                });
+            }
+        })
+        .catch(err => console.error('loadImportPrograms error', err));
+}
+</script>
+{% endblock %}
+

@@ -1,0 +1,15 @@
+Room Number,Capacity,Type,Equipment
+A1.1,80,THEORY,Projector
+A1.3,60,THEORY,Projector
+A2.1,40,LAB,Computers
+A2.2,40,LAB,Computers
+C1.1,80,THEORY,Projector
+C1.3,60,THEORY,Projector
+C2.1,40,LAB,Computers
+C2.2,40,LAB,Computers
+D1,100,THEORY,Projector
+D2,90,THEORY,Projector
+W1,35,LAB,Computers
+W2,35,LAB,Computers
+Aud-1,200,THEORY,Projector
+Sem-1,50,THEORY,Projector

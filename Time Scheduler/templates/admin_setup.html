@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2>University Setup</h2>
+        
+        <div class="card">
+            <div class="card-body">
+                <ul class="nav nav-tabs" id="setupTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#time-slots">Time Slots</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#rooms">Rooms</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#courses">Courses</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#faculty">Faculty</button>
+                    </li>
+                </ul>
+
+                <div class="tab-content mt-3">
+                    <div class="tab-pane fade show active" id="time-slots">
+                        <p class="text-muted">Coming soon</p>
+                    </div>
+                    <div class="tab-pane fade" id="rooms">
+                        <p class="text-muted">Coming soon</p>
+                    </div>
+                    <div class="tab-pane fade" id="courses">
+                        <p class="text-muted">Coming soon</p>
+                    </div>
+                    <div class="tab-pane fade" id="faculty">
+                        <p class="text-muted">Coming soon</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

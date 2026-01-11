@@ -1,0 +1,164 @@
+{% extends 'layout.html' %}
+{% block title %}Courses - SmartTimetable AI{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title"><i class="fas fa-book"></i> Course Catalog</h2>
+        <button class="btn btn-primary" onclick="document.getElementById('addCourseForm').style.display='block'">
+            <i class="fas fa-plus"></i> Add Course
+        </button>
+    </div>
+
+    <!-- Add Course Form -->
+    <div id="addCourseForm" style="display: none; margin-bottom: 2rem; padding: 1.5rem; background: var(--light-bg); border-radius: 8px;">
+        <h3>Add New Course</h3>
+        <form method="post">
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Program *</label>
+                    <select name="program_id" class="form-control" required>
+                        <option value="">Select Program</option>
+                        {% for program in programs %}
+                        <option value="{{ program.id }}">{{ program.name }} ({{ program.code }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Course Code *</label>
+                    <input type="text" name="code" class="form-control" required placeholder="e.g., CS101">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Course Name *</label>
+                    <input type="text" name="name" class="form-control" required placeholder="e.g., Programming Fundamentals">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Credit Hours</label>
+                    <input type="number" name="credit_hours" class="form-control" min="0">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Course Type *</label>
+                    <select name="course_type" class="form-control" required>
+                        <option value="THEORY">Theory</option>
+                        <option value="LAB">Lab</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Semester</label>
+                    <input type="number" name="semester" class="form-control" min="1" max="12">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" name="is_lab"> Is Lab Course
+                </label>
+            </div>
+            <button type="submit" class="btn btn-primary">Add Course</button>
+            <button type="button" class="btn btn-secondary" onclick="document.getElementById('addCourseForm').style.display='none'">Cancel</button>
+        </form>
+    </div>
+
+    <!-- Courses Table -->
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Program</th>
+                <th>Type</th>
+                <th>Credits</th>
+                <th>Semester</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for course in courses %}
+            <tr>
+                <td><strong>{{ course.code }}</strong></td>
+                <td>{{ course.name }}</td>
+                <td>{{ course.program.name }} ({{ course.program.code }})</td>
+                <td>
+                    <span class="badge {% if course.course_type == 'LAB' %}badge-primary{% else %}badge-success{% endif %}">
+                        {{ course.course_type }}
+                    </span>
+                </td>
+                <td>{{ course.credit_hours or '-' }}</td>
+                <td>{{ course.semester or '-' }}</td>
+                <td>
+                    <button class="btn btn-secondary btn-sm" onclick="toggleEditCourse({{ course.id }})"><i class="fas fa-edit"></i> Edit</button>
+                    <form method="post" action="{{ url_for('admin.delete_course', course_id=course.id) }}" style="display:inline-block" onsubmit="return confirm('Delete course {{ course.code }} - {{ course.name }}?');">
+                        <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i> Delete</button>
+                    </form>
+                </td>
+            </tr>
+            <tr id="editCourseRow{{ course.id }}" style="display: none;">
+                <td colspan="7">
+                    <div class="card" style="padding: 1rem; background: var(--light-bg);">
+                        <form method="post" action="{{ url_for('admin.edit_course', course_id=course.id) }}">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">Program</label>
+                                    <select name="program_id" class="form-control">
+                                        {% for program in programs %}
+                                        <option value="{{ program.id }}" {% if program.id == course.program_id %}selected{% endif %}>{{ program.name }} ({{ program.code }})</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Course Code</label>
+                                    <input type="text" name="code" class="form-control" value="{{ course.code }}">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Course Name</label>
+                                    <input type="text" name="name" class="form-control" value="{{ course.name }}">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">Credit Hours</label>
+                                    <input type="number" name="credit_hours" class="form-control" value="{{ course.credit_hours or '' }}">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Course Type</label>
+                                    <select name="course_type" class="form-control">
+                                        <option value="THEORY" {% if course.course_type == 'THEORY' %}selected{% endif %}>Theory</option>
+                                        <option value="LAB" {% if course.course_type == 'LAB' %}selected{% endif %}>Lab</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Semester</label>
+                                    <input type="number" name="semester" class="form-control" value="{{ course.semester or '' }}">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" name="is_lab" {% if course.is_lab %}checked{% endif %}> Is Lab Course
+                                </label>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-save"></i> Save</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="toggleEditCourse({{ course.id }})">Cancel</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" class="text-center" style="color: #6c757d; padding: 2rem;">
+                    <i class="fas fa-info-circle"></i> No courses added yet. Add your first course above.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<script>
+function toggleEditCourse(id) {
+    const row = document.getElementById('editCourseRow' + id);
+    if (!row) return;
+    row.style.display = row.style.display === 'none' ? '' : 'none';
+}
+</script>
+{% endblock %}
+

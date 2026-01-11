@@ -1,0 +1,37 @@
+{% extends 'layout.html' %}
+{% block title %}Reports - SmartTimetable AI{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title"><i class="fas fa-file-pdf"></i> Reports</h2>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+        <div class="card">
+            <h3 style="margin-bottom: 1rem;"><i class="fas fa-calendar"></i> Timetable Reports</h3>
+            <p style="color: #6c757d; margin-bottom: 1rem;">Generate PDF reports for timetables</p>
+            <a href="{{ url_for('export.export_timetable_pdf') }}" class="btn btn-primary">
+                <i class="fas fa-download"></i> Download Timetable PDF
+            </a>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-bottom: 1rem;"><i class="fas fa-chalkboard-teacher"></i> Teacher Schedule</h3>
+            <p style="color: #6c757d; margin-bottom: 1rem;">Generate teacher schedule reports</p>
+            <a href="{{ url_for('export.export_teacher_report_pdf') }}" class="btn btn-primary">
+                <i class="fas fa-download"></i> Download Teacher Report
+            </a>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-bottom: 1rem;"><i class="fas fa-door-open"></i> Room Utilization</h3>
+            <p style="color: #6c757d; margin-bottom: 1rem;">Generate room utilization reports</p>
+            <a href="{{ url_for('export.export_room_report_pdf') }}" class="btn btn-primary">
+                <i class="fas fa-download"></i> Download Room Report
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

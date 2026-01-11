@@ -1,0 +1,25 @@
+Code,Name,Credits,Type,Semester
+CSE001,Programming Fundamentals,3,Core,1
+CSE002,Discrete Mathematics,3,Core,1
+CSE003,Calculus I,3,Elective,1
+CSE004,Data Structures,3,Core,2
+CSE005,Digital Logic Design,3,Core,2
+CSE006,Linear Algebra,3,Elective,2
+CSE007,Database Systems,3,Core,3
+CSE008,Operating Systems,3,Core,3
+CSE009,Probability & Statistics,3,Elective,3
+CSE010,Computer Networks,3,Core,4
+CSE011,Software Engineering,3,Core,4
+CSE012,Design & Analysis of Algorithms,3,Core,4
+CSE013,Web Engineering,3,Elective,5
+CSE014,Artificial Intelligence,3,Core,5
+CSE015,Human Computer Interaction,3,Elective,5
+CSE016,Machine Learning,3,Core,6
+CSE017,Information Security,3,Elective,6
+CSE018,Cloud Computing,3,Elective,7
+CSE019,Parallel & Distributed Computing,3,Core,7
+CSE020,Final Year Project I,3,Core,7
+CSE021,Programming Lab,1,LAB,1
+CSE022,Data Structures Lab,1,LAB,2
+CSE023,Database Lab,1,LAB,3
+CSE024,Networks Lab,1,LAB,4

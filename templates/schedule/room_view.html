@@ -1,0 +1,118 @@
+{% extends 'layout.html' %}
+{% block title %}Room Timetable - SmartTimetable AI{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Timetable: {{ room.building.code }} - {{ room.room_number }} ({{ room.capacity }})</h2>
+    </div>
+    <div class="timetable-container">
+        <table class="timetable">
+            <thead>
+                <tr>
+                    <th class="time-slot">Time</th>
+                    <th>Monday</th>
+                    <th>Tuesday</th>
+                    <th>Wednesday</th>
+                    <th>Thursday</th>
+                    <th>Friday</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="time-slot">8:30 - 9:55</td>
+                    {% for day in ['MON', 'TUE', 'WED', 'THU', 'FRI'] %}
+                    <td>
+                        {% for entry in entries %}
+                        {% if entry.day_of_week == day and entry.start_time.strftime('%H:%M') == '08:30' %}
+                        <div class="class-block">
+                            <strong>{{ entry.course.code }}</strong><br>
+                            {{ entry.course.name }} (Section {{ entry.section.name }})<br>
+                            <small>{{ entry.teacher.full_name }}</small>
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td class="time-slot">9:55 - 11:20</td>
+                    {% for day in ['MON', 'TUE', 'WED', 'THU', 'FRI'] %}
+                    <td>
+                        {% for entry in entries %}
+                        {% if entry.day_of_week == day and entry.start_time.strftime('%H:%M') == '09:55' %}
+                        <div class="class-block">
+                            <strong>{{ entry.course.code }}</strong><br>
+                            {{ entry.course.name }} (Section {{ entry.section.name }})<br>
+                            <small>{{ entry.teacher.full_name }}</small>
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td class="time-slot">11:20 - 12:45</td>
+                    {% for day in ['MON', 'TUE', 'WED', 'THU', 'FRI'] %}
+                    <td>
+                        {% for entry in entries %}
+                        {% if entry.day_of_week == day and entry.start_time.strftime('%H:%M') == '11:20' %}
+                        <div class="class-block">
+                            <strong>{{ entry.course.code }}</strong><br>
+                            {{ entry.course.name }} (Section {{ entry.section.name }})<br>
+                            <small>{{ entry.teacher.full_name }}</small>
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td class="time-slot">12:45 - 1:40</td>
+                    <td colspan="5" class="break-slot">Break / Prayer Time</td>
+                </tr>
+                <tr>
+                    <td class="time-slot">1:40 - 3:05</td>
+                    {% for day in ['MON', 'TUE', 'WED', 'THU', 'FRI'] %}
+                    <td>
+                        {% for entry in entries %}
+                        {% if entry.day_of_week == day and entry.start_time.strftime('%H:%M') == '13:40' %}
+                        <div class="class-block">
+                            <strong>{{ entry.course.code }}</strong><br>
+                            {{ entry.course.name }} (Section {{ entry.section.name }})<br>
+                            <small>{{ entry.teacher.full_name }}</small>
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td class="time-slot">3:05 - 4:30</td>
+                    {% for day in ['MON', 'TUE', 'WED', 'THU', 'FRI'] %}
+                    <td>
+                        {% for entry in entries %}
+                        {% if entry.day_of_week == day and entry.start_time.strftime('%H:%M') == '15:05' %}
+                        <div class="class-block">
+                            <strong>{{ entry.course.code }}</strong><br>
+                            {{ entry.course.name }} (Section {{ entry.section.name }})<br>
+                            <small>{{ entry.teacher.full_name }}</small>
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+                    </td>
+                    {% endfor %}
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    {% if entries|length == 0 %}
+    <div class="card" style="margin-top: 1.5rem;">
+        <p class="text-center" style="color: #6c757d; padding: 2rem;">
+            <i class="fas fa-info-circle"></i> No timetable entries found for this room.
+        </p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+

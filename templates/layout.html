@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SmartTimetable AI{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <header>
+        <h1><i class="fas fa-calendar-alt"></i> SmartTimetable AI</h1>
+        <div class="header-user">
+            {% if current_user.is_authenticated %}
+                <span><i class="fas fa-user"></i> {{ current_user.username }} ({{ current_user.role }})</span>
+                <a href="{{ url_for('auth.logout') }}" class="btn-logout">Logout</a>
+            {% else %}
+                <a href="{{ url_for('auth.login') }}" class="btn-logout">Login</a>
+            {% endif %}
+        </div>
+    </header>
+
+    {% if current_user.is_authenticated %}
+    <div class="layout-container">
+        <aside class="sidebar">
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Main</div>
+                    <a href="{{ url_for('index') }}" class="nav-item {% if request.endpoint == 'index' %}active{% endif %}">
+                        <i class="fas fa-home"></i> Dashboard
+                    </a>
+                </div>
+
+                {% if current_user.role == 'ADMIN' %}
+                <div class="nav-section">
+                    <div class="nav-section-title">Setup</div>
+                    <a href="{{ url_for('admin.university_setup') }}" class="nav-item {% if request.endpoint == 'admin.university_setup' %}active{% endif %}">
+                        <i class="fas fa-university"></i> University Setup
+                    </a>
+                    <a href="{{ url_for('admin.buildings') }}" class="nav-item {% if request.endpoint == 'admin.buildings' %}active{% endif %}">
+                        <i class="fas fa-building"></i> Buildings & Rooms
+                    </a>
+                    <a href="{{ url_for('admin.departments') }}" class="nav-item {% if request.endpoint == 'admin.departments' %}active{% endif %}">
+                        <i class="fas fa-sitemap"></i> Departments
+                    </a>
+                    <a href="{{ url_for('admin.programs') }}" class="nav-item {% if request.endpoint == 'admin.programs' %}active{% endif %}">
+                        <i class="fas fa-graduation-cap"></i> Programs & Batches
+                    </a>
+                    <a href="{{ url_for('admin.courses') }}" class="nav-item {% if request.endpoint == 'admin.courses' %}active{% endif %}">
+                        <i class="fas fa-book"></i> Courses
+                    </a>
+                    <a href="{{ url_for('admin.teachers') }}" class="nav-item {% if request.endpoint == 'admin.teachers' %}active{% endif %}">
+                        <i class="fas fa-chalkboard-teacher"></i> Faculty
+                    </a>
+                    <a href="{{ url_for('admin.import_data') }}" class="nav-item {% if request.endpoint == 'admin.import_data' %}active{% endif %}">
+                        <i class="fas fa-file-upload"></i> Bulk Import
+                    </a>
+                </div>
+                {% endif %}
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Scheduling</div>
+                    {% if current_user.role == 'ADMIN' %}
+                    <a href="{{ url_for('schedule.generator') }}" class="nav-item {% if request.endpoint == 'schedule.generator' %}active{% endif %}">
+                        <i class="fas fa-magic"></i> Generate Timetable
+                    </a>
+                    {% endif %}
+                    <a href="{{ url_for('schedule.viewer') }}" class="nav-item {% if request.endpoint == 'schedule.viewer' %}active{% endif %}">
+                        <i class="fas fa-calendar-week"></i> View Timetables
+                    </a>
+                    {% if current_user.role == 'ADMIN' %}
+                    <a href="{{ url_for('schedule.exams') }}" class="nav-item {% if request.endpoint == 'schedule.exams' %}active{% endif %}">
+                        <i class="fas fa-clipboard-list"></i> Exam Schedule
+                    </a>
+                    {% endif %}
+                </div>
+
+                {% if current_user.role == 'ADMIN' %}
+                <div class="nav-section">
+                    <div class="nav-section-title">Reports</div>
+                    <a href="{{ url_for('reports.analytics') }}" class="nav-item {% if request.endpoint == 'reports.analytics' %}active{% endif %}">
+                        <i class="fas fa-chart-bar"></i> Analytics
+                    </a>
+                    <a href="{{ url_for('reports.index') }}" class="nav-item {% if request.endpoint == 'reports.index' %}active{% endif %}">
+                        <i class="fas fa-file-pdf"></i> Reports
+                    </a>
+                </div>
+                {% endif %}
+            </nav>
+        </aside>
+    {% endif %}
+
+    <main class="{% if current_user.is_authenticated %}main-content{% else %}main-content-full{% endif %}" {% if not current_user.is_authenticated %}style="margin-left: 0;"{% endif %}>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flashes">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

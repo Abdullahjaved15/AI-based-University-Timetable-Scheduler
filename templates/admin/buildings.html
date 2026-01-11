@@ -1,0 +1,163 @@
+{% extends 'layout.html' %}
+{% block title %}Buildings & Rooms - SmartTimetable AI{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title"><i class="fas fa-building"></i> Buildings & Room Management</h2>
+        <button class="btn btn-primary" onclick="document.getElementById('addBuildingForm').style.display='block'">
+            <i class="fas fa-plus"></i> Add Building
+        </button>
+    </div>
+
+    <!-- Add Building Form -->
+    <div id="addBuildingForm" style="display: none; margin-bottom: 2rem; padding: 1.5rem; background: var(--light-bg); border-radius: 8px;">
+        <h3>Add New Building</h3>
+        <form method="post">
+            <input type="hidden" name="action" value="add_building">
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Building Name *</label>
+                    <input type="text" name="building_name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Building Code *</label>
+                    <input type="text" name="building_code" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Floor Count</label>
+                    <input type="number" name="floor_count" class="form-control" min="1">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Add Building</button>
+            <button type="button" class="btn btn-secondary" onclick="document.getElementById('addBuildingForm').style.display='none'">Cancel</button>
+        </form>
+    </div>
+
+    <!-- Buildings List -->
+    {% for building in buildings %}
+    <div class="card" style="margin-bottom: 1.5rem;">
+        <div class="card-header">
+            <h3><i class="fas fa-building"></i> {{ building.name }} ({{ building.code }})</h3>
+            <div class="d-flex gap-1" style="align-items: center;">
+                <button class="btn btn-sm btn-primary" onclick="toggleRoomForm({{ building.id }})">
+                    <i class="fas fa-plus"></i> Add Room
+                </button>
+                <button class="btn btn-sm btn-secondary" onclick="toggleEditBuilding({{ building.id }})">
+                    <i class="fas fa-edit"></i> Edit
+                </button>
+                <form method="post" action="{{ url_for('admin.delete_building', building_id=building.id) }}" style="display: inline-block;" onsubmit="return confirm('Delete building {{ building.name }}? This will remove all its rooms.');">
+                    <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i> Delete</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Edit Building Form -->
+        <div id="editBuildingForm{{ building.id }}" style="display: none; margin-bottom: 1rem; padding: 1rem; background: var(--light-bg); border-radius: 4px;">
+            <form method="post" action="{{ url_for('admin.edit_building', building_id=building.id) }}">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Building Name</label>
+                        <input type="text" name="name" class="form-control" value="{{ building.name }}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Building Code</label>
+                        <input type="text" name="code" class="form-control" value="{{ building.code }}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Floor Count</label>
+                        <input type="number" name="floor_count" class="form-control" value="{{ building.floor_count or '' }}">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-save"></i> Save</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="toggleEditBuilding({{ building.id }})">Cancel</button>
+            </form>
+        </div>
+
+        <!-- Add Room Form -->
+        <div id="roomForm{{ building.id }}" style="display: none; margin-bottom: 1rem; padding: 1rem; background: var(--light-bg); border-radius: 4px;">
+            <form method="post">
+                <input type="hidden" name="action" value="add_room">
+                <input type="hidden" name="building_id" value="{{ building.id }}">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Room Number *</label>
+                        <input type="text" name="room_number" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Capacity *</label>
+                        <input type="number" name="capacity" class="form-control" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Room Type *</label>
+                        <select name="room_type" class="form-control" required>
+                            <option value="THEORY">Theory</option>
+                            <option value="LAB">Lab</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Equipment</label>
+                        <input type="text" name="equipment" class="form-control" placeholder="e.g., Projector, Whiteboard">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Special Features</label>
+                        <input type="text" name="special_features" class="form-control" placeholder="e.g., AC, Sound System">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Add Room</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="toggleRoomForm({{ building.id }})">Cancel</button>
+            </form>
+        </div>
+
+        <!-- Rooms Table -->
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Room Number</th>
+                    <th>Capacity</th>
+                    <th>Type</th>
+                    <th>Equipment</th>
+                    <th>Special Features</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for room in building.rooms %}
+                <tr>
+                    <td>{{ room.room_number }}</td>
+                    <td>{{ room.capacity }}</td>
+                    <td><span class="badge {% if room.room_type == 'LAB' %}badge-primary{% else %}badge-success{% endif %}">{{ room.room_type }}</span></td>
+                    <td>{{ room.equipment or '-' }}</td>
+                    <td>{{ room.special_features or '-' }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center" style="color: #6c757d;">No rooms added yet</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="card">
+        <p class="text-center" style="color: #6c757d; padding: 2rem;">
+            <i class="fas fa-info-circle"></i> No buildings added yet. Add your first building above.
+        </p>
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+function toggleRoomForm(buildingId) {
+    const form = document.getElementById('roomForm' + buildingId);
+    form.style.display = form.style.display === 'none' ? 'block' : 'none';
+}
+function toggleEditBuilding(id) {
+    const el = document.getElementById('editBuildingForm' + id);
+    if (!el) return;
+    el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+</script>
+{% endblock %}
+

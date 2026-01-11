@@ -1,0 +1,67 @@
+{% extends 'layout.html' %}
+{% block title %}Student Timetable - SmartTimetable AI{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">
+            Timetable: {{ student.registration_number }} - {{ student.full_name }}
+        </h2>
+    </div>
+
+    <div class="card-body">
+        {% if timetable %}
+        <div class="mb-3">
+            <p class="mb-1">
+                <strong>Total Classes:</strong> {{ stats.total_courses }}
+                &nbsp;|&nbsp;
+                <strong>Regular:</strong> {{ stats.regular_count }}
+                &nbsp;|&nbsp;
+                <strong>Backlog (Repeat/Dropped):</strong> {{ stats.backlog_count }}
+            </p>
+            {% if stats.conflict_slots > 0 %}
+                <p class="text-danger mb-0">
+                    {{ stats.conflict_slots }} time slot(s) have conflicts.
+                    Rows highlighted in red need attention.
+                </p>
+            {% else %}
+                <p class="text-success mb-0">No timetable conflicts detected for this student.</p>
+            {% endif %}
+        </div>
+
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Course</th>
+                    <th>Type</th>
+                    <th>Day</th>
+                    <th>Time</th>
+                    <th>Room</th>
+                    <th>Teacher</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in timetable %}
+                <tr class="{% if row.has_conflict %}table-danger{% endif %}">
+                    <td>{{ row.course_code }} - {{ row.course_name }}</td>
+                    <td>
+                        {% if row.is_backlog %}
+                            <span class="badge bg-warning text-dark">{{ row.enrollment_type|capitalize }}</span>
+                        {% else %}
+                            <span class="badge bg-primary">Regular</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ row.day }}</td>
+                    <td>{{ row.time }}</td>
+                    <td>{{ row.room }}</td>
+                    <td>{{ row.teacher }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted">No enrollments or timetable entries found for this student.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

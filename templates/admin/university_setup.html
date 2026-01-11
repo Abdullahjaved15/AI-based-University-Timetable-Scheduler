@@ -1,0 +1,164 @@
+{% extends 'layout.html' %}
+{% block title %}University Setup - SmartTimetable AI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .time-slot-config {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+    .time-slot-item {
+        background: var(--light-bg);
+        padding: 1rem;
+        border-radius: 4px;
+    }
+    .rule-item {
+        background: var(--light-bg);
+        padding: 1rem;
+        border-radius: 4px;
+        margin-bottom: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title"><i class="fas fa-university"></i> University Configuration</h2>
+    </div>
+
+    <form method="post" id="universityForm">
+        <!-- University Information Tab -->
+        <div class="tabs">
+            <button type="button" class="tab active" onclick="showTab('info')">University Information</button>
+            <button type="button" class="tab" onclick="showTab('time')">Time Configuration</button>
+            <button type="button" class="tab" onclick="showTab('rules')">University Rules</button>
+        </div>
+
+        <!-- University Information -->
+        <div id="info" class="tab-content active">
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">University Name *</label>
+                    <input type="text" name="name" class="form-control" 
+                           value="{{ university.name if university else '' }}" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Total Student Capacity</label>
+                    <input type="number" name="total_student_capacity" class="form-control" 
+                           value="{{ university.total_student_capacity if university else '' }}">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Academic Year Start</label>
+                    <input type="date" name="academic_year_start" class="form-control" 
+                           value="{{ university.academic_year_start if university and university.academic_year_start else '' }}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Academic Year End</label>
+                    <input type="date" name="academic_year_end" class="form-control" 
+                           value="{{ university.academic_year_end if university and university.academic_year_end else '' }}">
+                </div>
+            </div>
+        </div>
+
+        <!-- Time Configuration -->
+        <div id="time" class="tab-content">
+            <div class="form-group">
+                <label class="form-label">Working Days</label>
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <label><input type="checkbox" name="working_days" value="MON" checked> Monday</label>
+                    <label><input type="checkbox" name="working_days" value="TUE" checked> Tuesday</label>
+                    <label><input type="checkbox" name="working_days" value="WED" checked> Wednesday</label>
+                    <label><input type="checkbox" name="working_days" value="THU" checked> Thursday</label>
+                    <label><input type="checkbox" name="working_days" value="FRI" checked> Friday</label>
+                    <label><input type="checkbox" name="working_days" value="SAT"> Saturday</label>
+                    <label><input type="checkbox" name="working_days" value="SUN"> Sunday</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Time Slots</label>
+                <div class="time-slot-config">
+                    <div class="time-slot-item">
+                        <strong>Slot 1</strong><br>
+                        <input type="time" name="slot1_start" value="08:30" class="form-control" style="margin: 0.5rem 0;">
+                        <input type="time" name="slot1_end" value="09:55" class="form-control">
+                    </div>
+                    <div class="time-slot-item">
+                        <strong>Slot 2</strong><br>
+                        <input type="time" name="slot2_start" value="09:55" class="form-control" style="margin: 0.5rem 0;">
+                        <input type="time" name="slot2_end" value="11:20" class="form-control">
+                    </div>
+                    <div class="time-slot-item">
+                        <strong>Slot 3</strong><br>
+                        <input type="time" name="slot3_start" value="11:20" class="form-control" style="margin: 0.5rem 0;">
+                        <input type="time" name="slot3_end" value="12:45" class="form-control">
+                    </div>
+                    <div class="time-slot-item" style="background: #fff3cd;">
+                        <strong>Break Period</strong><br>
+                        <input type="time" name="break_start" value="12:45" class="form-control" style="margin: 0.5rem 0;">
+                        <input type="time" name="break_end" value="13:40" class="form-control">
+                    </div>
+                    <div class="time-slot-item">
+                        <strong>Slot 4</strong><br>
+                        <input type="time" name="slot4_start" value="13:40" class="form-control" style="margin: 0.5rem 0;">
+                        <input type="time" name="slot4_end" value="15:05" class="form-control">
+                    </div>
+                    <div class="time-slot-item">
+                        <strong>Slot 5</strong><br>
+                        <input type="time" name="slot5_start" value="15:05" class="form-control" style="margin: 0.5rem 0;">
+                        <input type="time" name="slot5_end" value="16:30" class="form-control">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- University Rules -->
+        <div id="rules" class="tab-content">
+            <div class="rule-item">
+                <label class="form-label">Minimum Labs per Teacher</label>
+                <input type="number" name="min_labs_per_teacher" class="form-control" value="2" min="0">
+            </div>
+            <div class="rule-item">
+                <label class="form-label">Minimum Theory Classes per Teacher</label>
+                <input type="number" name="min_theory_per_teacher" class="form-control" value="3" min="0">
+            </div>
+            <div class="rule-item">
+                <label class="form-label">Maximum Classes per Day for Teacher</label>
+                <input type="number" name="max_classes_per_day_teacher" class="form-control" value="4" min="1">
+            </div>
+            <div class="rule-item">
+                <label class="form-label">Maximum Classes per Day for Section</label>
+                <input type="number" name="max_classes_per_day_section" class="form-control" value="5" min="1">
+            </div>
+        </div>
+
+        <div style="margin-top: 2rem; text-align: right;">
+            <button type="submit" class="btn btn-primary btn-lg">
+                <i class="fas fa-save"></i> Save Configuration
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+function showTab(tabName) {
+    // Hide all tabs
+    document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    document.querySelectorAll('.tab').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    
+    // Show selected tab
+    document.getElementById(tabName).classList.add('active');
+    event.target.classList.add('active');
+}
+</script>
+{% endblock %}

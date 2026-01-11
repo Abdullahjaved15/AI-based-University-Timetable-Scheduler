@@ -1,0 +1,156 @@
+{% extends 'layout.html' %}
+{% block title %}Programs & Batches - SmartTimetable AI{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title"><i class="fas fa-graduation-cap"></i> Programs & Batches Management</h2>
+    </div>
+
+    <!-- Add Program Form -->
+    <div class="card" style="margin-bottom: 2rem;">
+        <h3>Add Program</h3>
+        <form method="post">
+            <input type="hidden" name="action" value="add_program">
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Department *</label>
+                    <select name="department_id" class="form-control" required>
+                        <option value="">Select Department</option>
+                        {% for dept in departments %}
+                        <option value="{{ dept.id }}">{{ dept.name }} ({{ dept.code }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Program Name *</label>
+                    <input type="text" name="program_name" class="form-control" required placeholder="e.g., Bachelor in Computer Science">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Program Code *</label>
+                    <input type="text" name="program_code" class="form-control" required placeholder="e.g., BCS">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Duration (Years)</label>
+                    <input type="number" name="duration_years" class="form-control" min="1" placeholder="e.g., 4">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Total Credits</label>
+                    <input type="number" name="total_credits" class="form-control" min="0">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Add Program</button>
+        </form>
+    </div>
+
+    <!-- Programs List -->
+    {% for program in programs %}
+    <div class="card" style="margin-bottom: 1.5rem;">
+        <div class="card-header">
+            <h3>{{ program.name }} ({{ program.code }}) - {{ program.department.name }}</h3>
+            <button class="btn btn-sm btn-primary" onclick="toggleBatchForm({{ program.id }})">
+                <i class="fas fa-plus"></i> Add Batch
+            </button>
+        </div>
+
+        <!-- Add Batch Form -->
+        <div id="batchForm{{ program.id }}" style="display: none; margin-bottom: 1rem; padding: 1rem; background: var(--light-bg); border-radius: 4px;">
+            <form method="post">
+                <input type="hidden" name="action" value="add_batch">
+                <input type="hidden" name="program_id" value="{{ program.id }}">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Batch Name *</label>
+                        <input type="text" name="batch_name" class="form-control" required placeholder="e.g., FA25, SP25">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Year</label>
+                        <input type="number" name="year" class="form-control" min="2000" max="2100">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Total Students</label>
+                        <input type="number" name="total_students" class="form-control" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Section Count</label>
+                        <input type="number" name="section_count" class="form-control" min="1">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Add Batch</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="toggleBatchForm({{ program.id }})">Cancel</button>
+            </form>
+        </div>
+
+        <!-- Batches -->
+        {% for batch in program.batches %}
+        <div style="margin: 1rem 0; padding: 1rem; background: #f8f9fa; border-radius: 4px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <h4 style="margin: 0;">Batch: {{ batch.name }}</h4>
+                <button class="btn btn-sm btn-primary" onclick="toggleSectionForm({{ batch.id }})">
+                    <i class="fas fa-plus"></i> Add Section
+                </button>
+            </div>
+
+            <!-- Add Section Form -->
+            <div id="sectionForm{{ batch.id }}" style="display: none; margin-bottom: 1rem; padding: 1rem; background: white; border-radius: 4px;">
+                <form method="post">
+                    <input type="hidden" name="action" value="add_section">
+                    <input type="hidden" name="batch_id" value="{{ batch.id }}">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Section Name *</label>
+                            <input type="text" name="section_name" class="form-control" required placeholder="e.g., A, B, C">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Student Count</label>
+                            <input type="number" name="student_count" class="form-control" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Coordinator</label>
+                            <input type="text" name="coordinator" class="form-control" placeholder="Coordinator name">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">Add Section</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSectionForm({{ batch.id }})">Cancel</button>
+                </form>
+            </div>
+
+            <!-- Sections -->
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                {% for section in batch.sections %}
+                <span class="badge badge-primary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">
+                    Section {{ section.name }} ({{ section.student_count or 0 }} students)
+                </span>
+                {% else %}
+                <span style="color: #6c757d;">No sections added yet</span>
+                {% endfor %}
+            </div>
+        </div>
+        {% else %}
+        <p style="color: #6c757d; padding: 1rem; text-align: center;">No batches added yet</p>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card">
+        <p class="text-center" style="color: #6c757d; padding: 2rem;">
+            <i class="fas fa-info-circle"></i> No programs added yet. Add departments first.
+        </p>
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+function toggleBatchForm(programId) {
+    const form = document.getElementById('batchForm' + programId);
+    form.style.display = form.style.display === 'none' ? 'block' : 'none';
+}
+
+function toggleSectionForm(batchId) {
+    const form = document.getElementById('sectionForm' + batchId);
+    form.style.display = form.style.display === 'none' ? 'block' : 'none';
+}
+</script>
+{% endblock %}
+

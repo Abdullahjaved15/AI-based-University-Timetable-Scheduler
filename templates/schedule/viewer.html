@@ -1,0 +1,188 @@
+{% extends 'layout.html' %}
+{% block title %}Timetable Viewer - SmartTimetable AI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .view-selector {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+    .view-btn {
+        padding: 0.75rem 1.5rem;
+        border: 2px solid var(--border-color);
+        background: white;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    .view-btn.active {
+        border-color: var(--primary-color);
+        background: var(--primary-color);
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title"><i class="fas fa-calendar-week"></i> Timetable Viewer</h2>
+        <div id="exportControls" style="display: none;">
+            <a id="exportPDFButton" href="#" class="btn btn-primary btn-sm" disabled>
+                <i class="fas fa-file-pdf"></i> Export PDF
+            </a>
+        </div>
+    </div>
+
+    <!-- View Selector -->
+    <div class="view-selector">
+        <a href="{{ url_for('schedule.viewer', type='section') }}" 
+           class="view-btn {% if view_type == 'section' %}active{% endif %}">
+            Section View
+        </a>
+        <a href="{{ url_for('schedule.viewer', type='teacher') }}" 
+           class="view-btn {% if view_type == 'teacher' %}active{% endif %}">
+            Teacher View
+        </a>
+        <a href="{{ url_for('schedule.viewer', type='room') }}" 
+           class="view-btn {% if view_type == 'room' %}active{% endif %}">
+            Room View
+        </a>
+        <a href="{{ url_for('schedule.viewer', type='student') }}" 
+           class="view-btn {% if view_type == 'student' %}active{% endif %}">
+            Student View
+        </a>
+        <a href="{{ url_for('schedule.viewer', type='department') }}" 
+           class="view-btn {% if view_type == 'department' %}active{% endif %}">
+            Department View
+        </a>
+    </div>
+
+    <!-- Section View -->
+    {% if view_type == 'section' %}
+    <div class="form-group">
+        <label class="form-label">Search Sections</label>
+        <input type="text"
+               id="sectionSearch"
+               class="form-control"
+               placeholder="Search by program, batch, or section name"
+               oninput="filterSelectOptions('sectionSelect', this.value)">
+    </div>
+    <div class="form-group">
+        <label class="form-label">Select Section</label>
+        <select id="sectionSelect" class="form-control" onchange="onSectionSelect(this.value)">
+            <option value="">Select Section</option>
+            {% for section in sections %}
+            <option value="{{ section.id }}">
+                {{ section.batch.program.name }} - {{ section.batch.name }} - Section {{ section.name }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div id="timetableDisplay"></div>
+    {% endif %}
+
+    <!-- Teacher View -->
+    {% if view_type == 'teacher' %}
+    <div class="form-group">
+        <label class="form-label">Select Teacher</label>
+        <select id="teacherSelect" class="form-control" onchange="loadTeacherTimetable(this.value)">
+            <option value="">Select Teacher</option>
+            {% for teacher in teachers %}
+            <option value="{{ teacher.id }}">{{ teacher.full_name }} ({{ teacher.department.code }})</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div id="timetableDisplay"></div>
+    {% endif %}
+
+    <!-- Room View -->
+    {% if view_type == 'room' %}
+    <div class="form-group">
+        <label class="form-label">Select Room</label>
+        <select id="roomSelect" class="form-control" onchange="loadRoomTimetable(this.value)">
+            <option value="">Select Room</option>
+            {% for room in rooms %}
+            <option value="{{ room.id }}">
+                {{ room.building.code }} - {{ room.room_number }} ({{ room.capacity }})
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div id="timetableDisplay"></div>
+    {% endif %}
+
+    <!-- Student View -->
+    {% if view_type == 'student' %}
+    <div class="form-group">
+        <label class="form-label">Select Student</label>
+        <select id="studentSelect" class="form-control" onchange="loadStudentTimetable(this.value)">
+            <option value="">Select Student</option>
+            {% for student in students %}
+            <option value="{{ student.id }}">
+                {{ student.registration_number }} - {{ student.full_name }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div id="timetableDisplay"></div>
+    {% endif %}
+</div>
+
+<script>
+function loadSectionTimetable(sectionId) {
+    if (!sectionId) return;
+    window.location.href = `/schedule/section/${sectionId}`;
+}
+
+function onSectionSelect(sectionId) {
+    const exportControls = document.getElementById('exportControls');
+    const exportBtn = document.getElementById('exportPDFButton');
+    if (!sectionId) {
+        if (exportControls) exportControls.style.display = 'none';
+        if (exportBtn) exportBtn.setAttribute('disabled', 'disabled');
+        return;
+    }
+    if (exportControls) exportControls.style.display = 'block';
+    if (exportBtn) {
+        exportBtn.removeAttribute('disabled');
+        exportBtn.href = `/export/timetable/pdf?section_id=${sectionId}`;
+    }
+    loadSectionTimetable(sectionId);
+}
+
+function loadTeacherTimetable(teacherId) {
+    if (!teacherId) return;
+    window.location.href = `/schedule/teacher/${teacherId}`;
+}
+
+function loadRoomTimetable(roomId) {
+    if (!roomId) return;
+    window.location.href = `/schedule/room/${roomId}`;
+}
+
+function loadStudentTimetable(studentId) {
+    if (!studentId) return;
+    window.location.href = `/schedule/student/${studentId}`;
+}
+
+function filterSelectOptions(selectId, query) {
+    const selectEl = document.getElementById(selectId);
+    if (!selectEl) return;
+    const normalized = query.trim().toLowerCase();
+    Array.from(selectEl.options).forEach((option, index) => {
+        if (index === 0) {
+            option.hidden = false;
+            return;
+        }
+        if (!normalized) {
+            option.hidden = false;
+            return;
+        }
+        option.hidden = !option.text.toLowerCase().includes(normalized);
+    });
+}
+</script>
+{% endblock %}
+

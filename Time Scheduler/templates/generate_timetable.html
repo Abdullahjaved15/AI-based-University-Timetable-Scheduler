@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Generate Timetable</h2>
+
+<form id="gen-form" class="row g-3">
+  <div class="col-md-4">
+    <label class="form-label">Semester</label>
+    <input type="number" class="form-control" id="semester" value="1">
+  </div>
+  <div class="col-md-4">
+    <label class="form-label">Algorithm</label>
+    <select id="algorithm" class="form-select">
+      <option value="csp">CSP</option>
+      <option value="genetic">Genetic</option>
+    </select>
+  </div>
+  <div class="col-12">
+    <button type="button" id="run-gen" class="btn btn-success">Generate</button>
+  </div>
+</form>
+
+<pre class="mt-3" id="gen-output"></pre>
+
+<script>
+document.getElementById('run-gen').addEventListener('click', async () => {
+  const semester = parseInt(document.getElementById('semester').value, 10);
+  const algorithm = document.getElementById('algorithm').value;
+  const res = await fetch('{{ url_for('generate_timetable') }}', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ semester, algorithm })
+  });
+  const data = await res.json();
+  document.getElementById('gen-output').textContent = JSON.stringify(data, null, 2);
+});
+</script>
+{% endblock %}
+

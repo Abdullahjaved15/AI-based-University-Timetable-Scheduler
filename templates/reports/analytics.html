@@ -1,0 +1,98 @@
+{% extends 'layout.html' %}
+{% block title %}Analytics - SmartTimetable AI{% endblock %}
+
+{% block extra_css %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title"><i class="fas fa-chart-bar"></i> Analytics Dashboard</h2>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ stats.total_sections }}</div>
+            <div class="stat-label">Total Sections</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ stats.total_teachers }}</div>
+            <div class="stat-label">Faculty Members</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ stats.total_rooms }}</div>
+            <div class="stat-label">Available Rooms</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ stats.scheduled_classes }}</div>
+            <div class="stat-label">Scheduled Classes</div>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 1.5rem; margin-top: 2rem;">
+        <div class="card">
+            <h3 style="margin-bottom: 1rem;">Room Utilization</h3>
+            <canvas id="roomUtilChart"></canvas>
+        </div>
+        <div class="card">
+            <h3 style="margin-bottom: 1rem;">System Overview</h3>
+            <canvas id="overviewChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<script>
+// Room Utilization Chart
+const roomCtx = document.getElementById('roomUtilChart').getContext('2d');
+new Chart(roomCtx, {
+    type: 'bar',
+    data: {
+        labels: {{ room_utilization|map(attribute='name')|list|tojson }},
+        datasets: [{
+            label: 'Utilization %',
+            data: {{ room_utilization|map(attribute='utilization')|list|tojson }},
+            backgroundColor: 'rgba(0, 75, 141, 0.6)',
+            borderColor: 'rgba(0, 75, 141, 1)',
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true,
+                max: 100
+            }
+        }
+    }
+});
+
+// Overview Chart
+const overviewCtx = document.getElementById('overviewChart').getContext('2d');
+new Chart(overviewCtx, {
+    type: 'doughnut',
+    data: {
+        labels: ['Sections', 'Teachers', 'Rooms', 'Courses'],
+        datasets: [{
+            data: [
+                {{ stats.total_sections }},
+                {{ stats.total_teachers }},
+                {{ stats.total_rooms }},
+                {{ stats.total_courses }}
+            ],
+            backgroundColor: [
+                'rgba(0, 75, 141, 0.6)',
+                'rgba(40, 167, 69, 0.6)',
+                'rgba(255, 193, 7, 0.6)',
+                'rgba(220, 53, 69, 0.6)'
+            ]
+        }]
+    },
+    options: {
+        responsive: true
+    }
+});
+</script>
+{% endblock %}
+

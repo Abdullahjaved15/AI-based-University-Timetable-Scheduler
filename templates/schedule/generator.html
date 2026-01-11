@@ -1,0 +1,292 @@
+{% extends 'layout.html' %}
+{% block title %}Generate Timetable - SmartTimetable AI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .generator-layout {
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        gap: 1.5rem;
+    }
+    .left-panel {
+        background: white;
+        border-radius: 8px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        max-height: calc(100vh - 200px);
+        overflow-y: auto;
+    }
+    .calendar-panel {
+        background: white;
+        border-radius: 8px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .course-item, .teacher-item, .room-item {
+        background: var(--light-bg);
+        padding: 0.75rem;
+        margin-bottom: 0.5rem;
+        border-radius: 4px;
+        cursor: move;
+        border: 2px dashed transparent;
+    }
+    .course-item:hover, .teacher-item:hover, .room-item:hover {
+        border-color: var(--primary-color);
+    }
+    .conflict-list {
+        max-height: 200px;
+        overflow-y: auto;
+    }
+    .conflict-item {
+        padding: 0.5rem;
+        margin-bottom: 0.5rem;
+        background: #f8d7da;
+        border-left: 3px solid var(--danger-color);
+        border-radius: 4px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title"><i class="fas fa-magic"></i> AI Timetable Generator</h2>
+    </div>
+
+    <!-- Selection Panel -->
+    <div class="card" style="margin-bottom: 1.5rem;">
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Department</label>
+                <select id="departmentSelect" class="form-control" onchange="loadPrograms()">
+                    <option value="">Select Department</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept.id }}">{{ dept.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Program</label>
+                <select id="programSelect" class="form-control" onchange="loadBatches()">
+                    <option value="">Select Program</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Batch</label>
+                <select id="batchSelect" class="form-control">
+                    <option value="">Select Batch</option>
+                </select>
+            </div>
+            <div class="form-group" style="display: flex; align-items: flex-end;">
+                <button class="btn btn-success btn-lg" onclick="generateTimetable()" style="width: 100%;">
+                    <i class="fas fa-magic"></i> Generate Timetable
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="generator-layout">
+        <!-- Left Panel: Resources -->
+        <div class="left-panel">
+            <h3 style="margin-bottom: 1rem;">Available Resources</h3>
+            
+            <div style="margin-bottom: 1.5rem;">
+                <h4 style="font-size: 0.9rem; color: #6c757d; margin-bottom: 0.5rem;">Courses</h4>
+                <div id="coursesList">
+                    <p style="color: #6c757d; font-size: 0.875rem;">Select batch to load courses</p>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+                <h4 style="font-size: 0.9rem; color: #6c757d; margin-bottom: 0.5rem;">Teachers</h4>
+                <div id="teachersList">
+                    <p style="color: #6c757d; font-size: 0.875rem;">Select batch to load teachers</p>
+                </div>
+            </div>
+
+            <div>
+                <h4 style="font-size: 0.9rem; color: #6c757d; margin-bottom: 0.5rem;">Rooms</h4>
+                <div id="roomsList">
+                    <p style="color: #6c757d; font-size: 0.875rem;">Select batch to load rooms</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel: Calendar -->
+        <div class="calendar-panel">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h3>Timetable Calendar</h3>
+                <div>
+                    <button class="btn btn-primary btn-sm" onclick="clearTimetable()">
+                        <i class="fas fa-trash"></i> Clear
+                    </button>
+                    <button class="btn btn-success btn-sm" onclick="saveTimetable()">
+                        <i class="fas fa-save"></i> Save
+                    </button>
+                </div>
+            </div>
+
+            <div id="timetableCalendar">
+                <div class="spinner"></div>
+                <p class="text-center" style="color: #6c757d; margin-top: 1rem;">
+                    Select a batch and click "Generate Timetable" to start
+                </p>
+            </div>
+
+            <!-- Conflicts Panel -->
+            <div class="card" style="margin-top: 1.5rem;">
+                <h4 style="margin-bottom: 1rem;">Conflicts & Issues</h4>
+                <div id="conflictsList" class="conflict-list">
+                    <p style="color: #6c757d; text-align: center; padding: 1rem;">No conflicts detected</p>
+                </div>
+            </div>
+
+            <!-- Optimization Score -->
+            <div class="card" style="margin-top: 1.5rem;">
+                <h4 style="margin-bottom: 1rem;">Optimization Score</h4>
+                <div style="text-align: center; padding: 1rem;">
+                    <div style="font-size: 2rem; font-weight: 700; color: var(--primary-color);" id="optimizationScore">-</div>
+                    <p style="color: #6c757d; margin-top: 0.5rem;">Overall timetable quality</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentBatchId = null;
+
+function loadPrograms() {
+    const deptId = document.getElementById('departmentSelect').value;
+    const programSelect = document.getElementById('programSelect');
+    const batchSelect = document.getElementById('batchSelect');
+    programSelect.innerHTML = '<option value="">Select Program</option>';
+    batchSelect.innerHTML = '<option value="">Select Batch</option>';
+    if (!deptId) return;
+    fetch(`/api/departments/${deptId}/programs`)
+        .then(r => r.json())
+        .then(items => {
+            if (Array.isArray(items)) {
+                items.forEach(p => {
+                    const opt = document.createElement('option');
+                    opt.value = p.id;
+                    opt.textContent = `${p.name}`;
+                    programSelect.appendChild(opt);
+                });
+            }
+        })
+        .catch(err => console.error('loadPrograms error', err));
+}
+
+function loadBatches() {
+    const programId = document.getElementById('programSelect').value;
+    const batchSelect = document.getElementById('batchSelect');
+    batchSelect.innerHTML = '<option value="">Select Batch</option>';
+    if (!programId) return;
+    fetch(`/api/programs/${programId}/batches`)
+        .then(r => r.json())
+        .then(items => {
+            if (Array.isArray(items)) {
+                items.forEach(b => {
+                    const opt = document.createElement('option');
+                    opt.value = b.id;
+                    opt.textContent = `${b.name}${b.year ? ' (' + b.year + ')' : ''}`;
+                    batchSelect.appendChild(opt);
+                });
+            }
+        })
+        .catch(err => console.error('loadBatches error', err));
+}
+
+async function generateTimetable() {
+    const batchId = document.getElementById('batchSelect').value;
+    if (!batchId) {
+        alert('Please select a batch');
+        return;
+    }
+
+    currentBatchId = batchId;
+    
+    // Show loading
+    document.getElementById('timetableCalendar').innerHTML = '<div class="spinner"></div>';
+
+    try {
+        const response = await fetch('/api/generate-timetable', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ batch_id: parseInt(batchId) })
+        });
+
+        const result = await response.json();
+        
+        if (result.status === 'ok') {
+            displayTimetable(result.timetable || []);
+            displayConflicts(result.conflicts || []);
+            updateOptimizationScore(result.score || 0);
+        } else {
+            alert('Error: ' + (result.message || 'Failed to generate timetable'));
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Failed to generate timetable');
+    }
+}
+
+function displayTimetable(timetable) {
+    const calendar = document.getElementById('timetableCalendar');
+    if (!Array.isArray(timetable) || timetable.length === 0) {
+        calendar.innerHTML = '<p class="text-muted">No classes returned from AI engine.</p>';
+        return;
+    }
+
+    let html = '<table class="table table-striped">';
+    html += '<thead><tr>' +
+        '<th>Section</th><th>Course</th><th>Teacher</th><th>Room</th><th>Day</th><th>Time</th>' +
+        '</tr></thead><tbody>';
+
+    timetable.forEach(function (cls) {
+        html += '<tr>' +
+            `<td>${cls.section_id}</td>` +
+            `<td>${cls.course_id}</td>` +
+            `<td>${cls.teacher_id}</td>` +
+            `<td>${cls.room_id}</td>` +
+            `<td>${cls.day_of_week}</td>` +
+            `<td>${cls.start_time} - ${cls.end_time}</td>` +
+            '</tr>';
+    });
+
+    html += '</tbody></table>';
+    calendar.innerHTML = html;
+}
+
+function displayConflicts(conflicts) {
+    const list = document.getElementById('conflictsList');
+    if (conflicts.length === 0) {
+        list.innerHTML = '<p style="color: #6c757d; text-align: center; padding: 1rem;">No conflicts detected</p>';
+    } else {
+        list.innerHTML = conflicts.map(c => 
+            `<div class="conflict-item">${c.message || c}</div>`
+        ).join('');
+    }
+}
+
+function updateOptimizationScore(score) {
+    document.getElementById('optimizationScore').textContent = score + '%';
+}
+
+function clearTimetable() {
+    if (confirm('Are you sure you want to clear the timetable?')) {
+        document.getElementById('timetableCalendar').innerHTML = '';
+        displayConflicts([]);
+        updateOptimizationScore('-');
+    }
+}
+
+function saveTimetable() {
+    alert('The generated timetable has already been saved by the AI engine. Use "View Timetables" to inspect section/teacher/room views.');
+}
+</script>
+{% endblock %}
+

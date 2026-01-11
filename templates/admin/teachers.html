@@ -1,0 +1,162 @@
+{% extends 'layout.html' %}
+{% block title %}Faculty Management - SmartTimetable AI{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title"><i class="fas fa-chalkboard-teacher"></i> Faculty Management</h2>
+        <button class="btn btn-primary" onclick="document.getElementById('addTeacherForm').style.display='block'">
+            <i class="fas fa-plus"></i> Add Teacher
+        </button>
+    </div>
+
+    <!-- Add Teacher Form -->
+    <div id="addTeacherForm" style="display: none; margin-bottom: 2rem; padding: 1.5rem; background: var(--light-bg); border-radius: 8px;">
+        <h3>Add New Teacher</h3>
+        <form method="post">
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Department *</label>
+                    <select name="department_id" class="form-control" required>
+                        <option value="">Select Department</option>
+                        {% for dept in departments %}
+                        <option value="{{ dept.id }}">{{ dept.name }} ({{ dept.code }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Full Name *</label>
+                    <input type="text" name="full_name" class="form-control" required placeholder="e.g., Dr. John Smith">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Employee ID *</label>
+                    <input type="text" name="employee_id" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email *</label>
+                    <input type="email" name="email" class="form-control" required>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Designation</label>
+                    <input type="text" name="designation" class="form-control" placeholder="e.g., Professor, Assistant Professor">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Max Weekly Load</label>
+                    <input type="number" name="max_weekly_load" class="form-control" min="0" placeholder="Hours per week">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Qualifications</label>
+                <input type="text" name="qualifications" class="form-control" placeholder="e.g., PhD Computer Science">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Preferences (JSON)</label>
+                <textarea name="preferences_json" class="form-control" rows="3" placeholder='{"preferred_times": ["08:30-09:55"], "preferred_days": ["MON", "WED"]}'></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Add Teacher</button>
+            <button type="button" class="btn btn-secondary" onclick="document.getElementById('addTeacherForm').style.display='none'">Cancel</button>
+        </form>
+    </div>
+
+    <!-- Teachers Table -->
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Employee ID</th>
+                <th>Department</th>
+                <th>Email</th>
+                <th>Designation</th>
+                <th>Max Load</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for teacher in teachers %}
+            <tr>
+                <td><strong>{{ teacher.full_name }}</strong></td>
+                <td>{{ teacher.employee_id }}</td>
+                <td>{{ teacher.department.name }} ({{ teacher.department.code }})</td>
+                <td>{{ teacher.email }}</td>
+                <td>{{ teacher.designation or '-' }}</td>
+                <td>{{ teacher.max_weekly_load or '-' }} hrs/week</td>
+                <td>
+                    <button class="btn btn-secondary btn-sm" onclick="toggleEditTeacher({{ teacher.id }})"><i class="fas fa-edit"></i> Edit</button>
+                    <form method="post" action="{{ url_for('admin.delete_teacher', teacher_id=teacher.id) }}" onsubmit="return confirm('Delete teacher {{ teacher.full_name }}?');">
+                        <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i> Delete</button>
+                    </form>
+                </td>
+            </tr>
+            <tr id="editTeacherRow{{ teacher.id }}" style="display: none;">
+                <td colspan="7">
+                    <div class="card" style="padding: 1rem; background: var(--light-bg);">
+                        <form method="post" action="{{ url_for('admin.edit_teacher', teacher_id=teacher.id) }}">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">Department</label>
+                                    <select name="department_id" class="form-control">
+                                        {% for dept in departments %}
+                                        <option value="{{ dept.id }}" {% if dept.id == teacher.department_id %}selected{% endif %}>{{ dept.name }} ({{ dept.code }})</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Full Name</label>
+                                    <input type="text" name="full_name" class="form-control" value="{{ teacher.full_name }}">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Employee ID</label>
+                                    <input type="text" name="employee_id" class="form-control" value="{{ teacher.employee_id }}">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" name="email" class="form-control" value="{{ teacher.email }}">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Designation</label>
+                                    <input type="text" name="designation" class="form-control" value="{{ teacher.designation or '' }}">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Max Weekly Load</label>
+                                    <input type="number" name="max_weekly_load" class="form-control" value="{{ teacher.max_weekly_load or '' }}">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Qualifications</label>
+                                <input type="text" name="qualifications" class="form-control" value="{{ teacher.qualifications or '' }}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Preferences (JSON)</label>
+                                <textarea name="preferences_json" class="form-control" rows="3">{{ teacher.preferences_json or '' }}</textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-save"></i> Save</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="toggleEditTeacher({{ teacher.id }})">Cancel</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" class="text-center" style="color: #6c757d; padding: 2rem;">
+                    <i class="fas fa-info-circle"></i> No teachers added yet. Add your first teacher above.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<script>
+function toggleEditTeacher(id) {
+    const row = document.getElementById('editTeacherRow' + id);
+    if (!row) return;
+    row.style.display = row.style.display === 'none' ? '' : 'none';
+}
+</script>
+{% endblock %}
+
